@@ -113,7 +113,7 @@ describe('app.respond', () => {
         .get('/')
         .expect(200)
 
-      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
     })
   })
 
@@ -353,6 +353,18 @@ describe('app.respond', () => {
 
   describe('when .body is missing', () => {
     describe('with status=400', () => {
+      it('sends the status message after a 204 clears the body', async () => {
+        const app = new Koa()
+        app.use(ctx => {
+          ctx.body = false
+          ctx.status = 204
+          ctx.body = undefined
+          ctx.status = 400
+        })
+
+        await request(app.callback()).get('/').expect(400, 'Bad Request')
+      })
+
       it('should respond with the associated status message', () => {
         const app = new Koa()
 
@@ -381,7 +393,7 @@ describe('app.respond', () => {
           .expect(204)
           .expect('')
 
-        assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+        assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
       })
     })
 
@@ -398,7 +410,7 @@ describe('app.respond', () => {
           .expect(205)
           .expect('')
 
-        assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+        assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
       })
     })
 
@@ -415,7 +427,7 @@ describe('app.respond', () => {
           .expect(304)
           .expect('')
 
-        assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+        assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
       })
     })
 
@@ -484,7 +496,7 @@ describe('app.respond', () => {
         .expect(204)
         .expect('')
 
-      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
     })
 
     it('should respond 204 with status=200', async () => {
@@ -500,7 +512,7 @@ describe('app.respond', () => {
         .expect(204)
         .expect('')
 
-      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
     })
 
     it('should respond 205 with status=205', async () => {
@@ -516,7 +528,7 @@ describe('app.respond', () => {
         .expect(205)
         .expect('')
 
-      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
     })
 
     it('should respond 304 with status=304', async () => {
@@ -532,7 +544,7 @@ describe('app.respond', () => {
         .expect(304)
         .expect('')
 
-      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
     })
   })
 
@@ -549,7 +561,7 @@ describe('app.respond', () => {
         .expect(204)
         .expect('')
 
-      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
     })
 
     it('should respond 204 with status=200', async () => {
@@ -564,7 +576,7 @@ describe('app.respond', () => {
         .expect(204)
         .expect('')
 
-      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
     })
   })
 
@@ -911,6 +923,39 @@ describe('app.respond', () => {
         .get('/')
         .expect(204)
     })
+
+    it('should report stream errors for HEAD, where the stream is not piped', { timeout: 5000 }, async () => {
+      const app = new Koa()
+      const reported = new Promise(resolve => app.once('error', resolve))
+
+      app.use(ctx => {
+        ctx.body = fs.createReadStream('does not exist')
+      })
+
+      await request(app.callback())
+        .head('/')
+        .expect(200)
+
+      const err = await reported
+      assert.strictEqual(err.code, 'ENOENT')
+    })
+
+    it('should report stream errors when the response is no longer writable', { timeout: 5000 }, async () => {
+      const app = new Koa()
+      const reported = new Promise(resolve => app.once('error', resolve))
+
+      app.use(ctx => {
+        ctx.body = fs.createReadStream('does not exist')
+        ctx.res.end()
+      })
+
+      await request(app.callback())
+        .get('/')
+        .expect(200)
+
+      const err = await reported
+      assert.strictEqual(err.code, 'ENOENT')
+    })
   })
 
   describe('when using pipeline for streams', () => {
@@ -1184,7 +1229,7 @@ describe('app.respond', () => {
         .get('/')
         .expect(204)
 
-      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.strictEqual(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
     })
   })
 
@@ -1218,7 +1263,7 @@ describe('app.respond', () => {
         .expect({})
 
       assert.equal(Object.prototype.hasOwnProperty.call(res.headers, 'transfer-encoding'), false)
-      assert.equal(Object.prototype.hasOwnProperty.call(res.headers, 'Content-Type'), false)
+      assert.equal(Object.prototype.hasOwnProperty.call(res.headers, 'content-type'), false)
       assert.equal(Object.prototype.hasOwnProperty.call(res.headers, 'content-length'), true)
     })
 
