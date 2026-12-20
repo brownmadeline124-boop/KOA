@@ -17,6 +17,8 @@
   "scripts": {
     "bench": "node tests/bench",
     "test": "node --test",
+    "copilot:setup": "npm install -g @github/copilot@prerelease && copilot login",
+    "copilot": "copilot --host-environment \"HOST-NAME\"",
     "test:coverage": "c8 --reporter=lcov --reporter=text-summary npm test --",
     "lint": "standard",
     "lint:fix": "standard --fix",

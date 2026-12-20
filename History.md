@@ -4,6 +4,12 @@
 
 ---
 
+Unreleased
+==========
+
+**others**
+- Document and add npm scripts for setting up and launching GitHub Copilot CLI.
+
 3.0.0-alpha.3 / 2025-02-11
 ==================
 

@@ -23,6 +23,22 @@ Koa requires __node v18.0.0__ or higher for ES2015 and async function support.
 npm install koa
 ```
 
+## Copilot CLI
+
+The optional Copilot CLI setup requires Node.js 22 or later and access to GitHub Copilot. This is separate from Koa's Node.js 18.0.0 minimum.
+
+Run the setup command once to install the prerelease CLI globally and sign in:
+
+```
+$ npm run copilot:setup
+```
+
+Then launch Copilot CLI using the specified host environment `HOST-NAME`:
+
+```
+$ npm run copilot
+```
+
 ## Hello Koa
 
 ```js
